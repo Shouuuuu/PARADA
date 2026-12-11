@@ -1,4 +1,4 @@
-# ParaDa
+# PARADA
 
 **Parking Access, Registry & Dispatch Authentication** — Campus vehicle and helmet gate verification system for motorcycles and cars.
 

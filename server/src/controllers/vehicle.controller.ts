@@ -140,7 +140,7 @@ export const getAllVehicles = async (req: Request, res: Response): Promise<void>
 
 export const toggleVehicleFlag = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { id } = req.params;
+    const id = String(req.params.id);
     const { isFlagged, flagReason } = req.body;
 
     if (typeof isFlagged !== 'boolean') {
@@ -170,7 +170,7 @@ export const deleteVehicle = async (req: Request, res: Response): Promise<void> 
       return;
     }
 
-    const { id } = req.params;
+    const id = String(req.params.id);
 
     const vehicle = await prisma.vehicle.findUnique({ where: { id } });
     if (!vehicle) {
