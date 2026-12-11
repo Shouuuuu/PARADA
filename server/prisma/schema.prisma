@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  STUDENT
+  GUARD
+  ADMIN
+}
+
+enum VehicleType {
+  MOTORCYCLE
+  CAR
+}
+
+enum RegistrationStatus {
+  REGISTERED
+  FOR_REGISTRATION
+}
+
+enum ParkingStatus {
+  PARKED
+  EXITED
+  FLAGGED
+}
+
+model User {
+  id            String       @id @default(uuid())
+  studentNumber String?      @unique
+  fullName      String
+  email         String       @unique
+  passwordHash  String
+  role          Role         @default(STUDENT)
+  createdAt     DateTime     @default(now())
+
+  vehicles      Vehicle[]
+  parkingLogs   ParkingLog[] @relation("StudentLogs")
+  scannedLogs   ParkingLog[] @relation("GuardScans")
+}
+
+model Vehicle {
+  id                 String             @id @default(uuid())
+  type               VehicleType
+  registrationStatus RegistrationStatus @default(REGISTERED)
+  plateNumber        String?            @unique
+  mvFileNumber       String?
+  model              String
+  color              String
+  vehiclePhotoUrl    String?
+
+  helmetBrand        String?
+  helmetColor        String?
+  helmetPhotoUrl     String?
+
+  qrToken            String             @unique @default(uuid())
+  isFlagged          Boolean            @default(false)
+  flagReason         String?
+  createdAt          DateTime           @default(now())
+
+  ownerId            String
+  owner              User               @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  parkingLogs        ParkingLog[]
+}
+
+model ParkingLog {
+  id        String        @id @default(uuid())
+  timeIn    DateTime      @default(now())
+  timeOut   DateTime?
+  status    ParkingStatus @default(PARKED)
+
+  studentId String
+  student   User          @relation("StudentLogs", fields: [studentId], references: [id])
+
+  vehicleId String
+  vehicle   Vehicle       @relation(fields: [vehicleId], references: [id])
+
+  guardId   String
+  guard     User          @relation("GuardScans", fields: [guardId], references: [id])
+
+  @@index([status])
+  @@index([timeIn])
+}
